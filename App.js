@@ -50,7 +50,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loaderWrapper}>
-          <ActivityIndicator size="large" color="#0f62fe" />
+          <ActivityIndicator size="large" color="#2fa866" />
         </View>
       </SafeAreaView>
     );
@@ -71,7 +71,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fb'
+    backgroundColor: '#f3f8f1'
   },
   loaderWrapper: {
     flex: 1,

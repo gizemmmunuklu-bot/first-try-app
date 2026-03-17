@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "First Try App",
-    "slug": "first-try-app",
+    "name": "reklamMatch",
+    "slug": "reklam-match",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",

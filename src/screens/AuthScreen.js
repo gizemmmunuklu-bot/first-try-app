@@ -2,30 +2,36 @@ import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  ImageBackground,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
+  TouchableWithoutFeedback,
   View
 } from 'react-native';
 import { supabase } from '../services/supabaseClient';
 
+const AUTH_BACKGROUND = require('../../assets/reklammatch-auth-bg.png');
+
 export default function AuthScreen() {
   const [mode, setMode] = useState('login');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [companyName, setCompanyName] = useState('');
-  const [contactName, setContactName] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isLogin = mode === 'login';
 
   const clearFields = () => {
+    setFullName('');
+    setPhone('');
     setPassword('');
-    if (!isLogin) {
-      setCompanyName('');
-      setContactName('');
-    }
   };
 
   const handleAuth = async () => {
@@ -36,9 +42,17 @@ export default function AuthScreen() {
       return;
     }
 
-    if (!isLogin && !companyName.trim()) {
-      Alert.alert('Eksik bilgi', 'Kayitta firma adi zorunludur.');
-      return;
+    const normalizedPhone = phone.replace(/[^0-9+]/g, '');
+
+    if (!isLogin) {
+      if (!fullName.trim()) {
+        Alert.alert('Eksik bilgi', 'Kayit icin ad soyad zorunludur.');
+        return;
+      }
+      if (!normalizedPhone.trim()) {
+        Alert.alert('Eksik bilgi', 'Kayit icin telefon numarasi zorunludur.');
+        return;
+      }
     }
 
     setIsSubmitting(true);
@@ -65,8 +79,8 @@ export default function AuthScreen() {
       password,
       options: {
         data: {
-          company_name: companyName.trim(),
-          contact_name: contactName.trim()
+          contact_name: fullName.trim(),
+          phone_number: normalizedPhone
         }
       }
     });
@@ -87,108 +101,126 @@ export default function AuthScreen() {
   };
 
   return (
-    <View style={styles.screen}>
-      <Text style={styles.title}>Influencer Marketing Hub</Text>
-      <Text style={styles.subtitle}>
-        Firmalar icin influencer ulasma ve kampanya yonetim paneli.
-      </Text>
+    <KeyboardAvoidingView
+      style={styles.screen}
+      behavior={Platform.select({ ios: 'padding', android: 'height' })}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 24 : 0}
+    >
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+        <ImageBackground source={AUTH_BACKGROUND} style={styles.background} resizeMode="cover">
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            bounces={false}
+          >
+            <View style={styles.formPanel}>
+              <View style={styles.switchRow}>
+                <Pressable
+                  onPress={() => setMode('login')}
+                  style={[styles.switchButton, isLogin && styles.switchButtonActive]}
+                >
+                  <Text style={[styles.switchText, isLogin && styles.switchTextActive]}>
+                    Login
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setMode('register')}
+                  style={[styles.switchButton, !isLogin && styles.switchButtonActive]}
+                >
+                  <Text style={[styles.switchText, !isLogin && styles.switchTextActive]}>
+                    Register
+                  </Text>
+                </Pressable>
+              </View>
 
-      <View style={styles.switchRow}>
-        <Pressable
-          onPress={() => setMode('login')}
-          style={[styles.switchButton, isLogin && styles.switchButtonActive]}
-        >
-          <Text style={[styles.switchText, isLogin && styles.switchTextActive]}>Login</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setMode('register')}
-          style={[styles.switchButton, !isLogin && styles.switchButtonActive]}
-        >
-          <Text style={[styles.switchText, !isLogin && styles.switchTextActive]}>
-            Register
-          </Text>
-        </Pressable>
-      </View>
+              <View style={styles.form}>
+                {!isLogin ? (
+                  <>
+                    <TextInput
+                      value={fullName}
+                      onChangeText={setFullName}
+                      style={styles.input}
+                      placeholder="Ad Soyad"
+                      autoCapitalize="words"
+                    />
+                    <TextInput
+                      value={phone}
+                      onChangeText={setPhone}
+                      style={styles.input}
+                      placeholder="Telefon Numarasi"
+                      keyboardType="phone-pad"
+                    />
+                  </>
+                ) : null}
+                <TextInput
+                  value={email}
+                  onChangeText={setEmail}
+                  style={styles.input}
+                  placeholder="Email"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  style={styles.input}
+                  placeholder="Sifre"
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
 
-      <View style={styles.form}>
-        {!isLogin ? (
-          <>
-            <TextInput
-              value={companyName}
-              onChangeText={setCompanyName}
-              style={styles.input}
-              placeholder="Firma adi"
-              autoCapitalize="words"
-            />
-            <TextInput
-              value={contactName}
-              onChangeText={setContactName}
-              style={styles.input}
-              placeholder="Yetkili ad soyad (opsiyonel)"
-              autoCapitalize="words"
-            />
-          </>
-        ) : null}
-
-        <TextInput
-          value={email}
-          onChangeText={setEmail}
-          style={styles.input}
-          placeholder="Email"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        <TextInput
-          value={password}
-          onChangeText={setPassword}
-          style={styles.input}
-          placeholder="Sifre"
-          secureTextEntry
-          autoCapitalize="none"
-        />
-
-        <Pressable
-          onPress={handleAuth}
-          style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? (
-            <ActivityIndicator color="#ffffff" />
-          ) : (
-            <Text style={styles.submitText}>{isLogin ? 'Giris Yap' : 'Kayit Ol'}</Text>
-          )}
-        </Pressable>
-      </View>
-    </View>
+                <Pressable
+                  onPress={handleAuth}
+                  style={[styles.submitButton, isSubmitting && styles.submitButtonDisabled]}
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? (
+                    <ActivityIndicator color="#f8fdf7" />
+                  ) : (
+                    <Text style={styles.submitText}>{isLogin ? 'Giris Yap' : 'Kayit Ol'}</Text>
+                  )}
+                </Pressable>
+              </View>
+            </View>
+          </ScrollView>
+        </ImageBackground>
+      </TouchableWithoutFeedback>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 22
+    flex: 1
   },
-  title: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: '#17243a',
-    textAlign: 'center'
+  background: {
+    flex: 1
   },
-  subtitle: {
-    marginTop: 8,
-    marginBottom: 28,
-    color: '#4d5d79',
-    textAlign: 'center',
-    fontSize: 15
+  scroll: {
+    flex: 1
+  },
+  content: {
+    flexGrow: 1,
+    justifyContent: 'flex-end',
+    paddingHorizontal: 22,
+    paddingBottom: 140
+  },
+  formPanel: {
+    backgroundColor: 'rgba(248, 253, 247, 0.95)',
+    borderWidth: 1,
+    borderColor: '#d0dfd3',
+    borderRadius: 16,
+    padding: 12
   },
   switchRow: {
     flexDirection: 'row',
-    backgroundColor: '#e9edf5',
+    backgroundColor: '#e6f0e4',
     borderRadius: 12,
     padding: 4,
-    marginBottom: 18
+    marginBottom: 12
   },
   switchButton: {
     flex: 1,
@@ -196,30 +228,30 @@ const styles = StyleSheet.create({
     paddingVertical: 10
   },
   switchButtonActive: {
-    backgroundColor: '#17243a'
+    backgroundColor: '#1f3a2f'
   },
   switchText: {
     textAlign: 'center',
-    color: '#5f6f88',
+    color: '#6a8072',
     fontWeight: '600'
   },
   switchTextActive: {
-    color: '#ffffff'
+    color: '#f8fdf7'
   },
   form: {
     gap: 10
   },
   input: {
     borderWidth: 1,
-    borderColor: '#d3dce8',
+    borderColor: '#d0dfd3',
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: '#ffffff'
+    backgroundColor: '#f8fdf7'
   },
   submitButton: {
     marginTop: 8,
-    backgroundColor: '#0f62fe',
+    backgroundColor: '#2fa866',
     borderRadius: 10,
     paddingVertical: 14
   },
@@ -227,7 +259,7 @@ const styles = StyleSheet.create({
     opacity: 0.7
   },
   submitText: {
-    color: '#ffffff',
+    color: '#f8fdf7',
     textAlign: 'center',
     fontWeight: '700',
     fontSize: 16

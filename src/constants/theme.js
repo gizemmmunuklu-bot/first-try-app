@@ -1,9 +1,9 @@
 const theme = {
   colors: {
-    background: '#f5f7fb',
-    textPrimary: '#17243a',
-    textSecondary: '#4d5d79',
-    accent: '#0f62fe'
+    background: '#f3f8f1',
+    textPrimary: '#1f3a2f',
+    textSecondary: '#4f6a5a',
+    accent: '#2fa866'
   },
   spacing: {
     xs: 4,

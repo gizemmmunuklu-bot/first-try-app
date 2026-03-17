@@ -22,12 +22,12 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '700',
     marginBottom: 8,
-    color: '#17243a'
+    color: '#1f3a2f'
   },
   subtitle: {
     fontSize: 16,
     textAlign: 'center',
-    color: '#4d5d79',
+    color: '#4f6a5a',
     lineHeight: 22
   }
 });
